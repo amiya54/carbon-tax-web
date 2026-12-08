@@ -148,21 +148,26 @@ details.rd .rd-body .kv:first-child{border-top:1px dashed var(--line-soft)}
 .gauge .gl .gdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px rgba(15,23,42,.04)}
 .gauge .gt{flex:1;height:20px;background:var(--line-soft);border-radius:6px;position:relative;overflow:hidden}
 .gauge .gf{display:block;height:100%;border-radius:6px;transition:width .4s}
-.gauge .gv{width:92px;text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:.2px;color:var(--ink);flex-shrink:0}
+.gauge .gv{width:92px;text-align:right;font-weight:700;font-size:14px;letter-spacing:.2px;color:var(--ink);flex-shrink:0}
 .gauge .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.75}
-.gauge .gaxis{display:flex;justify-content:space-between;align-items:baseline;margin-left:102px;margin-right:102px;font-size:11px;color:var(--faint);margin-top:7px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.gauge .gaxis em{font-style:normal;font-size:10px;color:var(--muted);margin-left:3px}
+.gauge .gaxis{display:flex;justify-content:space-between;align-items:center;margin-left:102px;margin-right:102px;font-size:11.5px;color:var(--muted);margin-top:9px;padding-top:7px;border-top:1px solid var(--line);white-space:nowrap}
+.gauge .gaxis em{font-style:normal;font-size:11.5px;color:inherit;margin-left:2px}
+.gauge .gaxis .ga-end{color:var(--muted)}
 .gdiff{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5}
-.gdiff b{font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+.gdiff b{font-size:12px;white-space:nowrap}
+.ghelp{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f5f8fc;border:1px solid #e6eef8;color:var(--muted);font-size:11.5px;line-height:1.75}
+.ghelp b{color:var(--ink);font-weight:650}
+.ghelp u{text-decoration:none;color:var(--blue);font-weight:650}
 .gdiff.up{background:#fff1f0;color:#c53030;border:1px solid #fed7d2}
 .gdiff.down{background:#e7f6ec;color:#0f7b3f;border:1px solid #b7e4c7}
 @media(max-width:520px){
   .gauge .gline{gap:7px;margin:8px 0}
   .gauge .gl{width:78px;font-size:11px;gap:5px}
   .gauge .gv{width:72px;font-size:13px}
-  .gauge .gaxis{margin-left:85px;margin-right:79px;font-size:10px}
+  .gauge .gaxis{margin-left:85px;margin-right:79px;font-size:10.5px}
   .gdiff{font-size:11px;padding:9px 10px}
   .gdiff b{font-size:11px}
+  .ghelp{font-size:11px;padding:9px 10px;line-height:1.7}
 }
 .sens{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:6px}
 .sens .s{background:var(--bg);border-radius:9px;padding:9px 6px;text-align:center}
@@ -203,7 +208,7 @@ details.rd .rd-body .kv:first-child{border-top:1px dashed var(--line-soft)}
   .ftab{font-size:11.5px}
   .ftab th,.ftab td{padding:10px 11px}
 }
-@media(max-width:520px){.gauge .gv{width:74px;font-size:11px}.gauge .gl{width:66px;font-size:11px}.gauge .scale{margin-left:66px;margin-right:74px}}
+@media(max-width:520px){.gauge .gv{width:74px;font-size:11px}.gauge .gl{width:66px;font-size:11px}.gauge .gaxis{margin-left:73px;margin-right:81px}}
 
 /* details & footer */
 .details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
@@ -816,12 +821,13 @@ function chartGauge(r){
   function pct(v){return Math.max(0,Math.min(100,v/scale*100))}
   var diff=act-tgt,hi=diff>0;
   var h='<div class="card chart-card"><h3><span class="ico">◴</span>WtW 碳强度对标（GFI）</h3>';
-  h+='<p class="csub">单位：<b>gCO₂eq/MJ</b>（每兆焦能量对应的二氧化碳当量克数）· 数值越低越好</p><div class="gauge">';
+  h+='<p class="csub">全生命周期（WtW）碳强度 · 三条横条越靠左越低碳 · 竖线为 IMO 基线</p><div class="gauge">';
   h+='<div class="gline"><span class="gl"><i class="gdot" style="background:'+(hi?'#c53030':'#0f7b3f')+'"></i>实际强度</span><span class="gt"><span class="gf" style="width:'+pct(act).toFixed(1)+'%;background:'+(hi?'#c53030':'#0f7b3f')+'"></span><span class="mark" style="left:'+pct(base).toFixed(1)+'%" title="IMO 基线 '+base.toFixed(1)+'"></span></span><span class="gv">'+act.toFixed(2)+'</span></div>';
   h+='<div class="gline"><span class="gl"><i class="gdot" style="background:#1769e0"></i>所选目标</span><span class="gt"><span class="gf" style="width:'+pct(tgt).toFixed(1)+'%;background:#1769e0"></span><span class="mark" style="left:'+pct(base).toFixed(1)+'%"></span></span><span class="gv">'+tgt.toFixed(2)+'</span></div>';
   h+='<div class="gline"><span class="gl"><i class="gdot" style="background:#8a9099"></i>IMO 基线</span><span class="gt"><span class="gf" style="width:'+pct(base).toFixed(1)+'%;background:#8a9099"></span></span><span class="gv">'+base.toFixed(2)+'</span></div>';
-  h+='</div><div class="gaxis"><span>0</span><span>'+scale.toFixed(0)+' <em>gCO₂eq/MJ</em></span></div>';
+  h+='</div><div class="gaxis"><span>0</span><span>'+(scale/2).toFixed(0)+'</span><span class="ga-end">满刻度 '+scale.toFixed(0)+' <em>gCO₂eq/MJ</em></span></div>';
   h+='<div class="gdiff '+(hi?'up':'down')+'"><span>实际强度较目标</span><b>'+(hi?'高 ':'低 ')+Math.abs(diff).toFixed(2)+' gCO₂eq/MJ</b></div>';
+  h+='<div class="ghelp"><b>这行数字怎么读：</b>横轴从 0 拉到最右端，<u>最右端那个数只是画图用的满刻度，不是你的实际值</u>。单位 gCO₂eq/MJ 表示：烧掉 1 兆焦能量（约 25 克重油的热量），从燃料生产、运输到船上燃烧，全程一共排放多少克二氧化碳当量。所以<u>数字越小越低碳</u>——你的船是 '+act.toFixed(2)+'，在图上越靠左越好。</div>';
   h+='<div class="chart-note">图中竖线为 IMO 基线 '+base.toFixed(1)+' gCO₂eq/MJ。实际值高于目标 → 需购 IMO 补救单位；低于目标 → 产生盈余单位（能否变现取决于最终文本）。</div></div>';
   return h;
 }
