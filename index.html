@@ -148,12 +148,12 @@ details.rd .rd-body .kv:first-child{border-top:1px dashed var(--line-soft)}
 .gauge .gl .gdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px rgba(15,23,42,.04)}
 .gauge .gt{flex:1;height:20px;background:var(--line-soft);border-radius:6px;position:relative;overflow:hidden}
 .gauge .gf{display:block;height:100%;border-radius:6px;transition:width .4s}
-.gauge .gv{width:92px;text-align:right;font-weight:700;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:.2px;color:var(--ink);flex-shrink:0}
+.gauge .gv{width:92px;text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:.2px;color:var(--ink);flex-shrink:0}
 .gauge .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.75}
 .gauge .gaxis{display:flex;justify-content:space-between;align-items:baseline;margin-left:102px;margin-right:102px;font-size:11px;color:var(--faint);margin-top:7px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gauge .gaxis em{font-style:normal;font-size:10px;color:var(--muted);margin-left:3px}
 .gdiff{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5}
-.gdiff b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+.gdiff b{font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
 .gdiff.up{background:#fff1f0;color:#c53030;border:1px solid #fed7d2}
 .gdiff.down{background:#e7f6ec;color:#0f7b3f;border:1px solid #b7e4c7}
 @media(max-width:520px){
@@ -611,13 +611,13 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
 <script>
 /* ============ 燃料参数表（与小程序 utils/fuels.js 一致） ============ */
 var FUELS=[
- {key:'hfo',label:'重油 HFO / VLSFO',cf:3.114,lhv:42.7,wtw:91.6},
- {key:'lfo',label:'轻油 LFO',cf:3.151,lhv:42.7,wtw:92.0},
+ {key:'hfo',label:'重油 HFO / VLSFO',cf:3.114,lhv:40.2,wtw:91.6},
+ {key:'lfo',label:'轻油 LFO',cf:3.151,lhv:41.2,wtw:92.0},
  {key:'mgo',label:'柴油 / MGO / MDO',cf:3.206,lhv:42.7,wtw:93.0},
- {key:'lng',label:'LNG',cf:2.750,lhv:50.0,wtw:78.0},
+ {key:'lng',label:'LNG',cf:2.750,lhv:48.0,wtw:78.0},
  {key:'lpgp',label:'LPG（丙烷）',cf:3.000,lhv:46.3,wtw:86.0},
  {key:'lpgb',label:'LPG（丁烷）',cf:3.030,lhv:45.7,wtw:86.0},
- {key:'ethane',label:'乙烷',cf:2.927,lhv:49.0,wtw:82.0},
+ {key:'ethane',label:'乙烷',cf:2.927,lhv:46.4,wtw:82.0},
  {key:'methanol',label:'甲醇（天然气制）',cf:1.375,lhv:19.9,wtw:118.0},
  {key:'greenMethanol',label:'绿色甲醇（生物质/绿氢）',cf:1.375,lhv:19.9,wtw:30.0},
  {key:'ethanol',label:'乙醇（巴西甘蔗认证）',cf:1.913,lhv:26.8,wtw:35.0}
@@ -642,14 +642,15 @@ function calcTax(i){
 
   var routeRatio=i.euRoute==='intra'?1:(i.euRoute==='inout'?.5:0);
   var yr=Math.round(num(i.euYear,2026)),phase=EU_PHASE[yr]!==undefined?EU_PHASE[yr]:1;
-  var eua=num(i.euaPrice,80),fxE=num(i.eurCny,7.8);
+  var eua=num(i.euaPrice,84),fxE=num(i.eurCny,7.22);
   var freeT=num(i.euFreeAllowance,0);
-  var euCo2=co2*routeRatio*phase,euNet=Math.max(0,euCo2-freeT),euPay=euNet*eua;
+  var euCovered=co2*routeRatio,euCo2=euCovered*phase,euNet=Math.max(0,euCo2-freeT),euPay=euNet*eua;
   var eu={key:'euets',label:'EU ETS 航运',amount:euPay*fxE,nativeAmount:euPay,nativeUnit:'EUR',
     applicable:routeRatio>0,rows:[
       ['航段覆盖比例',(routeRatio*100).toFixed(0)+'%'],
       [yr+' 年缴纳比例',(phase*100).toFixed(0)+'%'],
-      ['覆盖排放量',euCo2.toFixed(1)+' tCO₂'],
+      ['覆盖排放量',euCovered.toFixed(1)+' tCO₂'],
+      ['阶段折算后应缴基数',euCo2.toFixed(1)+' tCO₂'],
       ['免费配额抵扣',freeT>0?freeT.toFixed(1)+' tCO₂':'无（航运配额全拍卖）'],
       ['应缴排放量',euNet.toFixed(1)+' tCO₂'],
       ['EUA 碳价',eua.toFixed(2)+' EUR/t'],
@@ -662,7 +663,7 @@ function calcTax(i){
   var target=tFactor!==null?IMO_BASE*tFactor:num(i.imoCustomGfi,77.44);
   var tLabel={2028:'2028 直标（-17%）',2030:'2030 直标（-24.5%，线性示意）',2035:'2035 直标（-43%）',custom:'自定义强度目标'}[tkey]||'2028 直标（-17%）';
   var delta=gfi-target,imoT=delta*energy/1e6;
-  var t1=num(i.tier1Price,100),t2=num(i.tier2Price,380),fxU=num(i.usdCny,7.2);
+  var t1=num(i.tier1Price,100),t2=num(i.tier2Price,380),fxU=num(i.usdCny,6.67);
   var imoPay=Math.max(0,imoT)*t1;
   var imo={key:'imo',label:'IMO 净零框架（GFI）',amount:imoPay*fxU,nativeAmount:imoPay,nativeUnit:'USD',
     applicable:true,deficit:imoT,isDeficit:imoT>0,rows:[
@@ -670,13 +671,13 @@ function calcTax(i){
       [tLabel,target.toFixed(2)+' gCO₂eq/MJ'],
       ['强度差',(delta>0?'+':'')+delta.toFixed(2)+' g/MJ'],
       [imoT>0?'赤字量':'盈余量',Math.abs(imoT).toFixed(0)+' tCO₂eq'],
-      ['Tier1 补救价',t1.toFixed(0)+' USD/t'],
-      ['Tier2 补救价',t2.toFixed(0)+' USD/t'],
+      ['Tier1 补救价（计入）',t1.toFixed(0)+' USD/t'],
+      ['Tier2 补救价（仅参考，未计入）',t2.toFixed(0)+' USD/t'],
       ['汇率',fxU.toFixed(2)+' CNY/USD']],
     formula:'max(0, 实际 GFI − 目标 GFI) × 年度能量 ÷ 10⁶ × Tier1 价 × 汇率',
-    note:'草案值，可能变化；框架 2025-10 休会未通过，表决推迟至 2026 年底，最早约 2028 生效。盈余单位能否变现取决于最终文本与 Fund 机制。'};
+    note:'赤字按 Tier1 单价估算；Tier2 仅在深度赤字情景按更高价回购，何时触发取决于最终文本，本工具不计入。草案值可能变化；框架 2025-10 休会未通过，表决推迟至 2026 年底，最早约 2028 生效。盈余单位能否变现取决于最终文本与 Fund 机制。'};
 
-  var cp=num(i.customPrice,100),cc=i.customCurrency==='USD'?'USD':'CNY',cs=i.customScope==='wtw'?'wtw':'ttw';
+  var cp=num(i.customPrice,89),cc=i.customCurrency==='USD'?'USD':'CNY',cs=i.customScope==='wtw'?'wtw':'ttw';
   var base=cs==='wtw'?wtw:co2,fx=cc==='USD'?fxU:1;
   var custom={key:'custom',label:'自定义碳价',amount:cp*base*fx,nativeAmount:cp*base,nativeUnit:cc,
     applicable:true,rows:[
@@ -687,7 +688,7 @@ function calcTax(i){
     formula:'自设碳价 × '+(cs==='wtw'?'WtW CO₂eq':'TtW CO₂')+' × 汇率',
     note:'通用试算口径，不代表任何现行法定税负。'};
 
-  var ceaP=num(i.ceaPrice,90);
+  var ceaP=num(i.ceaPrice,89.22);
   var cea={key:'cea',label:'中国全国碳市场（参照）',amount:ceaP*co2,nativeAmount:ceaP*co2,nativeUnit:'CNY',
     applicable:true,rows:[['排放口径','TtW CO₂'],['计算基数',co2.toFixed(1)+' tCO₂'],['CEA 价格',ceaP.toFixed(2)+' CNY/t']],
     formula:'TtW CO₂ × CEA 价',note:'全国碳市场目前不覆盖航运，此项仅作价格量级参照，不是应缴义务。'};
@@ -697,7 +698,7 @@ function calcTax(i){
 
   return {error:null,mainFuelLabel:mf.label,auxFuelLabel:af.label,mainFuelT:mt,auxFuelT:at,
     co2Ttw:co2,co2eqWtw:wtw,energyMJ:energy,gfi:gfi,trips:trips,cargoPerTrip:cargo,annualCargo:annualCargo,
-    euCoveredCo2:euCo2,euPhase:phase,euRouteRatio:routeRatio,gfiTarget:target,imoBase:IMO_BASE,
+    euCoveredCo2:euCovered,euPhase:phase,euRouteRatio:routeRatio,gfiTarget:target,imoBase:IMO_BASE,
     routes:routes,primary:primary,
     disclaimer:'本工具为内部预研估算，非核查报告或履约申报结果；法规状态与价格随政策、市场变化，使用前请核对最新官方文本与成交价。'};
 }
