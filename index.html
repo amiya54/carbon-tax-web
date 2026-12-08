@@ -137,7 +137,7 @@ details.rd .rd-body .kv:first-child{border-top:1px dashed var(--line-soft)}
 .bar-row{display:grid;grid-template-columns:112px 1fr 76px;align-items:center;gap:9px;font-size:12px}
 .bar-row .bl{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-row .bt{height:19px;background:var(--line-soft);border-radius:6px;overflow:hidden}
-.bar-row .bf{height:100%;border-radius:6px;transition:width .4s}
+.bar-row .bf{display:block;height:100%;border-radius:6px;transition:width .4s}
 .bar-row .bv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .bar-row.na .bf{background:#d6d9dd!important}
 .bar-row.na .bl,.bar-row.na .bv{color:var(--faint)}
@@ -146,7 +146,7 @@ details.rd .rd-body .kv:first-child{border-top:1px dashed var(--line-soft)}
 .gauge .gline{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12px}
 .gauge .gl{width:82px;color:var(--muted);flex-shrink:0}
 .gauge .gt{flex:1;height:17px;background:var(--line-soft);border-radius:6px;position:relative;overflow:hidden}
-.gauge .gf{height:100%;border-radius:6px;transition:width .4s}
+.gauge .gf{display:block;height:100%;border-radius:6px;transition:width .4s}
 .gauge .gv{width:92px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0}
 .gauge .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
 .gauge .scale{display:flex;justify-content:space-between;margin-left:92px;margin-right:92px;font-size:10px;color:var(--faint);margin-top:4px}
@@ -354,7 +354,12 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
 .chart-card{border-radius:18px;box-shadow:var(--shadow-sm)}
 .chart-card h3{font-size:14px}
 .chart-card h3 .ico{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:8px;background:var(--blue-l);color:var(--blue);font-size:13px}
-.bar-row .bt,.gauge .gt{background:#edf2f7;box-shadow:inset 0 1px 2px rgba(15,23,42,.04)}
+/* 填充条必须是块级元素，否则 span 的 width 不生效 -> 彩色填充消失（根因修复） */
+.bar-row .bf,.gauge .gf{display:block}
+.bar-row .bt,.gauge .gt{background:#edf2f7;box-shadow:inset 0 1px 2px rgba(15,23,42,.04);border-radius:7px}
+.bar-row .bf,.gauge .gf{border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 6px rgba(15,23,42,.12);position:relative;overflow:hidden}
+.bar-row .bf::after,.gauge .gf::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 55%);pointer-events:none}
+.bar-row.na .bf{background:#d6d9dd!important;box-shadow:none}
 .sens .s{border:1px solid #e8eef5;background:#f8fafc;border-radius:11px;padding:10px 6px}
 .sens .s.hi{border-color:#bfdbfe;background:#eff6ff;box-shadow:0 4px 10px rgba(37,99,235,.08)}
 
@@ -779,9 +784,9 @@ function detail(k,v){return '<div class="kv"><span>'+k+'</span><span>'+v+'</span
 function chartBars(r){
   var max=0;r.routes.forEach(function(x){if(x.amount>max)max=x.amount});
   if(max<=0)max=1;
-  var colors={euets:'#1769e0',imo:'#b25e09',custom:'#0f7b3f',cea:'#8a9099'};
+  var colors={euets:'linear-gradient(90deg,#2f80ed,#1769e0)',imo:'linear-gradient(90deg,#e08b2a,#b25e09)',custom:'linear-gradient(90deg,#22a05a,#0f7b3f)',cea:'linear-gradient(90deg,#a3a9b2,#8a9099)'};
   var h='<div class="card chart-card"><h3><span class="ico">▤</span>四口径年度成本对比</h3>';
-  h+='<p class="csub">折合人民币 · 以最大值为 100% · 条形旁为绝对金额（万元）</p><div class="bars">';
+  h+='<p class="csub">折合人民币 · 以最大值为 100% · 条形旁为绝对金额</p><div class="bars">';
   r.routes.forEach(function(x){
     var w=x.amount/max*100,na=!x.applicable;
     h+='<div class="bar-row'+(na?' na':'')+'"><span class="bl" title="'+esc(x.label)+'">'+esc(x.label)+'</span>';
