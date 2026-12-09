@@ -176,38 +176,6 @@ details.rd .rd-body .kv:first-child{border-top:1px dashed var(--line-soft)}
 .sens .s.hi{background:var(--blue-l)}
 .sens .s.hi .sv{color:var(--blue)}
 .chart-note{font-size:11px;color:var(--faint);line-height:1.6;margin-top:12px}
-/* tables */
-.twrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
-.ftab{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
-.ftab th{
-  text-align:right;padding:12px 14px;border-bottom:1px solid #dbe6f5;
-  background:linear-gradient(180deg,#f3f7fd,#eaf2ff);color:#31445e;
-  font-weight:700;white-space:nowrap;font-size:12px;letter-spacing:.1px;
-}
-.ftab th:first-child{text-align:left;border-top-left-radius:12px}
-.ftab th:last-child{border-top-right-radius:12px}
-.ftab td{padding:12px 14px;border-bottom:1px solid var(--line-soft);white-space:nowrap;
-  text-align:right;font-variant-numeric:tabular-nums;color:#2d333a}
-.ftab td:first-child{text-align:left;font-weight:600;color:var(--ink)}
-.ftab tbody tr:last-child td{border-bottom:0}
-.ftab tbody tr{transition:background .12s}
-.ftab tbody tr:hover td{background:#f7faff}
-.ftab tr.cur td{background:var(--blue-l)!important;border-bottom-color:#d7e5fb}
-.ftab tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
-.ftab td .fm{font-weight:700;color:var(--blue-d)}
-.ftab .fuel-name{display:inline-flex;align-items:center;gap:7px}
-.cur-tag{display:inline-block;padding:1px 6px;border-radius:999px;background:var(--blue);color:#fff;
-  font-size:9.5px;font-weight:700;line-height:1.5;vertical-align:1px}
-.delta{display:inline-block;min-width:74px;font-size:11px;font-weight:600}
-.delta.dn{color:var(--green)}.delta.up{color:var(--red)}
-.table-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--faint)}
-.table-legend span{display:inline-flex;align-items:center;gap:5px}
-.table-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--blue-l);border:1px solid #bcd3f7}
-.table-legend .dot-up{background:#fff0ef;border-color:#f3c1bd}.table-legend .dot-dn{background:#e7f6ec;border-color:#b8e0c6}
-@media(max-width:640px){
-  .ftab{font-size:11.5px}
-  .ftab th,.ftab td{padding:10px 11px}
-}
 @media(max-width:520px){.gauge .gv{width:74px;font-size:11px}.gauge .gl{width:66px;font-size:11px}.gauge .gaxis{margin-left:73px;margin-right:81px}}
 
 /* details & footer */
@@ -288,8 +256,7 @@ h1{margin:4px 0 3px;font-size:31px;line-height:1.2;letter-spacing:-.8px;font-wei
 .shipbar input{min-width:160px}
 .shipbar select:focus,.shipbar input:focus{border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
 .shipbar .sbtip{margin-left:auto;font-size:10.5px;color:var(--faint);white-space:nowrap}
-.ship-tag{float:right;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:#eff6ff;border:1px solid #dbeafe;color:#2563eb;font-size:10.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
-@media(max-width:600px){.shipbar{margin:0 0 16px;padding:9px 11px;gap:7px}.shipbar .sbtip{margin-left:0;width:100%;white-space:normal}.ship-tag{float:none;margin-left:8px}}
+@media(max-width:600px){.shipbar{margin:0 0 16px;padding:9px 11px;gap:7px}.shipbar .sbtip{margin-left:0;width:100%;white-space:normal}}
 .hdr-actions{position:relative;z-index:1;gap:8px}
 .hdr-actions .btn{height:38px;padding:0 14px;border-radius:11px;box-shadow:var(--shadow-sm)}
 #histCount{display:inline-flex;min-width:20px;height:20px;align-items:center;justify-content:center;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--blue-l);color:var(--blue);font-size:11px;font-weight:700}
@@ -393,9 +360,7 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
 .sens .s{border:1px solid #e8eef5;background:#f8fafc;border-radius:11px;padding:10px 6px}
 .sens .s.hi{border-color:#bfdbfe;background:#eff6ff;box-shadow:0 4px 10px rgba(37,99,235,.08)}
 
-/* tables, details, empty, history */
-.twrap{border-radius:14px;box-shadow:var(--shadow-sm);border-color:#e2e8f0}
-.ftab th{background:linear-gradient(180deg,#f8fbff,#eef4ff)}
+/* details, empty, history */
 .details{border-radius:16px;box-shadow:var(--shadow-sm)}
 .empty{
   padding:72px 24px;border:1px dashed #cfdae8;border-radius:22px;
@@ -835,7 +800,6 @@ function calculate(){
   html+=chartBars(r);
   html+=chartGauge(r);
   html+=chartSensitivity(r,inp);
-  html+=chartFuels(r,inp);
 
   html+='<div class="imo"><div class="top"><strong>IMO 净零框架：'+(imo.isDeficit?'赤字 · 需购单位':'盈余 · 可产生单位')+'</strong>';
   html+='<span class="badge '+(imo.isDeficit?'warn':'good')+'">'+(imo.isDeficit?'赤字':'盈余')+'</span></div>';
@@ -923,42 +887,6 @@ function chartSensitivity(r,inp){
   h+='</div><div class="chart-note">覆盖排放 '+r.euCoveredCo2.toFixed(0)+' tCO₂ × 缴纳比例 '+(r.euPhase*100).toFixed(0)+'% × 汇率 '+fx.toFixed(2)+'。高亮为当前 EUA 价。价格仅为情景假设，非预测。</div></div>';
   return h;
 }
-function fuelRows(r,inp){
-  var energy=r.energyMJ;
-  var me=r.mainFuelT*1000*getFuel(inp.mainFuelKey).lhv;
-  var share=energy>0?me/energy:1;
-  var cur=null;
-  var rows=FUELS.map(function(f){
-    var mt=energy*share/(f.lhv*1000),at=energy*(1-share)/(f.lhv*1000);
-    var rr=calcTax(Object.assign({},inp,{mainFuelT:mt.toFixed(2),mainFuelKey:f.key,auxFuelT:at.toFixed(2),auxFuelKey:f.key}));
-    var o={f:f,rr:rr,mt:mt,at:at,isCur:f.key===inp.mainFuelKey};
-    if(o.isCur)cur=o;
-    return o;
-  });
-  if(!cur)cur=rows[0];
-  return {rows:rows,cur:cur,curAmt:cur.rr.primary.amount};
-}
-function chartFuels(r,inp){
-  var fr=fuelRows(r,inp),rows=fr.rows,curAmt=fr.curAmt;
-  var h='<div class="card chart-card"><h3><span class="ico">◫</span>燃料情景对比<span class="ship-tag">船型：'+esc(shipName(inp))+'</span></h3>';
-  h+='<p class="csub">同一年度能量需求，分别以单一燃料供主辅机 · 主口径年度成本（人民币）</p>';
-  h+='<div class="twrap"><table class="ftab"><thead><tr><th>燃料方案</th><th>年耗（吨）</th><th>TtW CO₂</th><th>WtW 强度</th><th>主口径成本</th><th>对比现方案</th></tr></thead><tbody>';
-  rows.forEach(function(o){
-    var p=o.rr.primary,d=o.rr.primary.amount-curAmt;
-    var pct=curAmt>0?d/curAmt*100:0;
-    h+='<tr'+(o.isCur?' class="cur"':'')+'><td><span class="fuel-name">'+esc(o.f.label)+(o.isCur?'<span class="cur-tag">当前</span>':'')+'</span></td>';
-    h+='<td>'+(o.mt+o.at).toFixed(0)+'</td>';
-    h+='<td>'+o.rr.co2Ttw.toFixed(0)+' t</td>';
-    h+='<td>'+o.f.wtw.toFixed(1)+' g/MJ</td>';
-    h+='<td><span class="fm">¥'+money(p.amount)+'</span></td>';
-    h+='<td>'+(o.isCur?'<span class="delta">基准</span>':'<span class="delta '+(d<=0?'dn':'up')+'">'+(d>0?'+':'')+pct.toFixed(0)+'%（'+(d>0?'+':'')+money(d)+'）</span>')+'</td></tr>';
-  });
-  h+='</tbody></table></div>';
-  h+='<div class="table-legend"><span><i></i>当前方案</span><span><i class="dot-up"></i>成本高于现方案</span><span><i class="dot-dn"></i>成本低于现方案</span></div>';
-  h+='<div class="chart-note">年耗 = 同一能量需求 ÷ 各燃料低热值；主口径按当前航段与价格假设（EU ETS 不适用时自动取 IMO）。燃料采购价差、加注可得性与认证路径未计入，此处仅比较碳成本口径。</div></div>';
-  return h;
-}
-
 /* ============ 本地记录 ============ */
 var KEY='carbon_tax_records_v1';
 function readAll(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):[]}catch(e){return[]}}
@@ -1048,16 +976,6 @@ function exportCSV(){
     if(rt.note)out.push(['说明',rt.note]);
     out.push([]);
   });
-  var fr=fuelRows(r,inp);
-  out.push(['【燃料情景对比】（同一年度能量需求 · 主口径成本）']);
-  out.push(['燃料方案','年耗 (t)','TtW CO₂ (t)','WtW 强度 (g/MJ)','主口径成本 (CNY)','对比现方案 (%)','差额 (CNY)']);
-  fr.rows.forEach(function(o){
-    var p=o.rr.primary,d2=p.amount-fr.curAmt;
-    var pct=fr.curAmt>0?d2/fr.curAmt*100:0;
-    out.push([o.f.label,(o.mt+o.at).toFixed(1),o.rr.co2Ttw.toFixed(1),
-      o.f.wtw.toFixed(2),p.amount.toFixed(2),o.isCur?'基准':pct.toFixed(1)+'%',d2.toFixed(2)]);
-  });
-  out.push([]);
   out.push(['免责声明','本工具为内部预研估算，非核查报告或履约申报结果；法规状态与碳价随政策、市场变化，使用前请核对最新官方文本与成交价。']);
   var csv='\uFEFF'+csvJoin(out);
   var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
@@ -1148,25 +1066,6 @@ function exportExcel(){
     if(rt.note)s2.push(R([C('说明','Label'),C(rt.note,'Note')],44));
     s2.push(R([]));
   });
-  /* 表3：燃料情景对比 */
-  var fr=fuelRows(r,inp);
-  var s3=[];
-  s3.push(R([C('燃料情景对比','Title')],34));
-  s3.push(R([C('同一年度能量需求下更换燃料 · 主口径成本 · 生成时间 '+ts,'Note','String',6)]));
-  s3.push(R([]));
-  s3.push(Sec('现方案：'+r.mainFuelLabel+'（主口径：'+r.primary.label+'）',6));
-  s3.push(R([C('燃料方案','Header'),C('年耗（t）','Header'),C('TtW CO₂（t）','Header'),C('WtW 强度（g/MJ）','Header'),C('主口径成本（CNY）','Header'),C('对比现方案','Header'),C('差额（CNY）','Header')],26));
-  fr.rows.forEach(function(o){
-    var p=o.rr.primary,d2=p.amount-fr.curAmt,pct=fr.curAmt>0?d2/fr.curAmt*100:0;
-    var st=o.isCur?'Current':'Cell',nt=o.isCur?'CurrentNum':'Num';
-    var pctTxt=o.isCur?'基准':((pct>0?'+':'')+pct.toFixed(1)+'%');
-    s3.push(R([C(o.f.label,st),C(Number((o.mt+o.at).toFixed(1)),nt,'Number'),
-      C(Number(o.rr.co2Ttw.toFixed(1)),nt,'Number'),C(Number(o.f.wtw.toFixed(2)),nt,'Number'),
-      C(p.amount,o.isCur?'Money':'Num','Number'),C(pctTxt,nt),C(Number(d2.toFixed(2)),nt,'Number')]));
-  });
-  s3.push(R([]));
-  s3.push(R([C('说明：年耗 = 同一能量需求 ÷ 各燃料低热值；燃料采购价差、加注可得性与认证路径未计入，此处仅比较碳成本口径。','Note','String',6)],30));
-  s3.push(R([C('免责声明：本工具为内部预研估算，非核查报告或履约申报结果；法规状态与碳价随政策、市场变化，使用前请核对最新官方文本与成交价。','Note','String',6)],30));
   var x=[];
   x.push('<?xml version="1.0" encoding="UTF-8"?>');
   x.push('<?mso-application progid="Excel.Sheet"?>');
@@ -1174,13 +1073,12 @@ function exportExcel(){
   x.push(styles);
   x.push(sheet('测算摘要',[135,70,155,115,95,380],s1,true,0));
   x.push(sheet('口径参数明细',[185,580],s2,false,0));
-  x.push(sheet('燃料情景对比',[150,105,115,135,150,110,115],s3,false,5));
   x.push('</Workbook>');
   var blob=new Blob([x.join('\n')],{type:'application/vnd.ms-excel;charset=utf-8'});
   var url=URL.createObjectURL(blob),a2=document.createElement('a');
   a2.href=url;a2.download='carbon-tax-report-'+ds+'.xls';a2.click();
   setTimeout(function(){URL.revokeObjectURL(url)},1000);
-  toast('Excel 已导出（3 个工作表）');
+  toast('Excel 已导出（2 个工作表）');
 }
 
 /* ============ 导出图表 SVG ============ */
