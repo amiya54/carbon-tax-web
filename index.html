@@ -443,7 +443,7 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
     </div>
       <div class="eyebrow" style="margin-top:14px">Carbon Cost Estimator</div>
       <h1>船舶碳税测算 <span class="title-badge">内部预研</span></h1>
-      <p class="sub">燃油消耗 → 排放 → 四种口径应缴金额 · 内部预研估算工具</p>
+      <p class="sub">燃油消耗 → 排放 → 五种口径应缴金额 · 内部预研估算工具</p>
     </div>
     <div class="hdr-actions">
       <button class="btn btn-ghost btn-sm" onclick="showPanel('input')">测算</button>
@@ -498,8 +498,8 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
         </div>
 
         <div class="card">
-          <h2><span class="num">2</span>EU ETS 航运参数</h2>
-          <p class="desc">航段覆盖比例 × 分阶段缴纳比例 × EUA 碳价 × 汇率。</p>
+          <h2><span class="num">2</span>欧盟航运参数（EU ETS / FuelEU）</h2>
+          <p class="desc">EU ETS：航段比例 × 分阶段比例 × EUA 价 × 汇率；FuelEU：WtW 强度差折 VLSFO 当量 × €2,400/t。</p>
           <div class="fields">
             <div class="field full">
               <label>航段类型</label>
@@ -530,6 +530,18 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
               <label>免费配额抵扣（tCO₂）</label>
               <input type="number" id="euFreeAllowance" value="0" min="0" step="any">
               <p class="rec">航运配额 100% 拍卖、无普遍免费配额；仅冰级船等特殊情形有（Art. 6a，2028 年退坡至 0）。一般填 0。</p>
+            </div>
+            <div class="field">
+              <label>FuelEU 目标年</label>
+              <select id="fuelEuYear">
+                <option value="2025">2025–2029（−2%）</option>
+                <option value="2030">2030–2034（−6%）</option>
+                <option value="2035">2035–2039（−14.5%）</option>
+                <option value="2040">2040–2044（−31%）</option>
+                <option value="2045">2045–2049（−62%）</option>
+                <option value="2050">2050 起（−80%）</option>
+              </select>
+              <p class="rec">FuelEU 2025 已生效，默认首档；共用上方航段比例与欧元汇率。</p>
             </div>
           </div>
         </div>
@@ -621,7 +633,7 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
       <div id="resultCol">
         <div class="empty">
           <div class="ic">◔</div>
-          <p>填写左侧燃油消耗与参数后，点击「测算碳税成本」查看四种口径对比。</p>
+          <p>填写左侧燃油消耗与参数后，点击「测算碳税成本」查看五种口径对比（含 FuelEU Maritime）。</p>
         </div>
       </div>
     </div>
@@ -640,8 +652,8 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
   </div>
 
   <p class="disclaimer">
-    口径：MEPC.364(79) CF · IMO GFI 基线 93.3 · EU ETS 分阶段比例。
-    EU ETS 结果未逐船核算免费配额抵扣，为上界估算；IMO 净零框架表决推迟至 2026 年底、最早约 2028 生效；
+    口径：MEPC.364(79) CF · IMO GFI 基线 93.3 · EU ETS 分阶段比例 · FuelEU 基准 91.16 gCO₂eq/MJ（Reg. (EU) 2023/1805）。
+    EU ETS 结果未逐船核算免费配额抵扣，为上界估算；FuelEU 按单船无结转/池化/预借的上界估算、未计连续受罚加罚与认证燃料优惠；IMO 净零框架表决推迟至 2026 年底、最早约 2028 生效；
     中国碳市场目前不覆盖航运，CEA 仅作参照。法规状态与碳价随政策、市场变化，本工具仅供内部预研估算，非核查报告或履约申报结果。
   </p>
 </div>
@@ -664,6 +676,8 @@ var FUELS=[
 var IMO_BASE=93.3;
 var EU_PHASE={2024:.40,2025:.70,2026:1.00,2027:1.00,2028:1.00,2029:1.00,2030:1.00};
 var IMO_TARGETS={2028:.83,2030:.755,2035:.57};
+var FE_BASE=91.16,FE_PENALTY=2400,FE_VLSFO_MJ=41000; /* FuelEU: 2020 基准 91.16 gCO₂eq/MJ · €2400/t VLSFO 当量 · 41000 MJ/t */
+var FE_CUT={2025:.02,2030:.06,2035:.145,2040:.31,2045:.62,2050:.80};
 function getFuel(k){for(var i=0;i<FUELS.length;i++)if(FUELS[i].key===k)return FUELS[i];return FUELS[0]}
 function num(v,f){var n=parseFloat(v);return isNaN(n)?f:n}
 
@@ -732,7 +746,30 @@ function calcTax(i){
     applicable:true,rows:[['排放口径','TtW CO₂'],['计算基数',co2.toFixed(1)+' tCO₂'],['CEA 价格',ceaP.toFixed(2)+' CNY/t']],
     formula:'TtW CO₂ × CEA 价',note:'全国碳市场目前不覆盖航运，此项仅作价格量级参照，不是应缴义务。'};
 
-  var routes=[eu,imo,custom,cea],primary=routes[0];
+  /* FuelEU Maritime（Reg. (EU) 2023/1805）：按 WtW 强度合规余额计的罚金，不直接收碳税
+     适用能量同样按欧盟航段比例折算（intra 100% / inout 50% / other 0）。
+     罚金公式：赤字 gCO₂eq ÷(实际强度 × 41000 MJ/t)= VLSFO 当量吨数 × €2400 → × 汇率 */
+  var fy=Math.round(num(i.fuelEuYear,2025));if(FE_CUT[fy]===undefined)fy=2025;
+  var fCut=FE_CUT[fy],feTarget=FE_BASE*(1-fCut);
+  var feEnergy=energy*routeRatio;                       /* 适用能量 MJ */
+  var feBalance=(feTarget-gfi)*feEnergy;                /* 合规余额 gCO₂eq，正=盈余 负=赤字 */
+  var feDefG=Math.max(0,-feBalance);                    /* 赤字 gCO₂eq（已扣盈余；未计结转/池化/预借） */
+  var feVlsfo=gfi>0?feDefG/(gfi*FE_VLSFO_MJ):0;         /* VLSFO 当量吨数：赤字 ÷(强度×热值) */
+  var fePay=feVlsfo*FE_PENALTY;                          /* 罚金 EUR */
+  var fuelEu={key:'fueleu',label:'FuelEU Maritime',amount:fePay*fxE,nativeAmount:fePay,nativeUnit:'EUR',
+    applicable:routeRatio>0,deficit:-feBalance/1e6,isDeficit:feBalance<0,rows:[
+      ['航段覆盖比例',(routeRatio*100).toFixed(0)+'%'],
+      [fy+' 目标强度（−'+(fCut*100).toFixed(1)+'%）',feTarget.toFixed(2)+' gCO₂eq/MJ'],
+      ['实际 WtW 强度',gfi.toFixed(2)+' gCO₂eq/MJ'],
+      ['强度差（目标−实际）',(feBalance>=0?'+':'')+(feBalance/1e6).toFixed(1)+' tCO₂eq'],
+      [feBalance<0?'强度赤字':'强度盈余',(Math.abs(feBalance)/1e6).toFixed(1)+' tCO₂eq'],
+      ['折合 VLSFO 当量',feVlsfo.toFixed(1)+' t'],
+      ['罚金费率','2,400 EUR/t'],
+      ['汇率',fxE.toFixed(2)+' CNY/EUR']],
+    formula:'max(0, 实际强度−目标强度) × 适用能量(MJ) ÷ (实际强度 × 41,000 MJ/t) × 2,400 EUR/t × 汇率',
+    note:'Reg. (EU) 2023/1805，2025-01-01 已生效，考核 WtW 全生命周期强度，与 EU ETS 独立叠加。默认按单船、无往年结转/船队池化/预借抵扣的上界估算；连续受罚期每多一期加罚 10%，本工具未计。绿色甲醇/bio-LNG 等若具 EU 认可认证可按更低系数计，本工具未区分，对认证燃料为高估。'+(routeRatio===0?' 当前非欧盟航段，FuelEU 不适用。':'')};
+
+  var routes=[eu,fuelEu,imo,custom,cea],primary=routes[0];
   for(var p=0;p<routes.length;p++){if(routes[p].applicable){primary=routes[p];break}}
 
   return {error:null,mainFuelLabel:mf.label,auxFuelLabel:af.label,mainFuelT:mt,auxFuelT:at,
@@ -766,7 +803,7 @@ function shipName(inp){var s=String((inp&&inp.shipType)||'').trim();if(s==='__cu
 function getInput(){
   return {shipType:val('shipType'),shipTypeCustom:val('shipTypeCustom'),
     mainFuelT:val('mainFuelT'),mainFuelKey:val('mainFuelKey'),auxFuelT:val('auxFuelT'),auxFuelKey:val('auxFuelKey'),
-    euRoute:val('euRoute'),euYear:val('euYear'),euaPrice:val('euaPrice'),eurCny:val('eurCny'),euFreeAllowance:val('euFreeAllowance'),
+    euRoute:val('euRoute'),euYear:val('euYear'),euaPrice:val('euaPrice'),eurCny:val('eurCny'),euFreeAllowance:val('euFreeAllowance'),fuelEuYear:val('fuelEuYear'),
     imoTargetKey:val('imoTargetKey'),imoCustomGfi:val('imoCustomGfi'),tier1Price:val('tier1Price'),
     tier2Price:val('tier2Price'),usdCny:val('usdCny'),customPrice:val('customPrice'),
     customCurrency:segVal('customCurrency'),customScope:segVal('customScope'),ceaPrice:val('ceaPrice'),
@@ -781,7 +818,7 @@ function calculate(){
   lastResult=r;
   var inp=getInput();
   lastInput=inp;
-  var p=r.primary,imo=r.routes[1];
+  var p=r.primary,imo=r.routes.find(function(x){return x.key==='imo'});
   var html='';
   html+='<div class="hero-result"><div class="lbl">'+esc(p.label)+' · 折合人民币（年度）</div>';
   html+='<div class="amt">¥ '+money(p.amount)+'</div>';
@@ -805,7 +842,7 @@ function calculate(){
   html+='<div class="row"><span>强度差额折算</span><b>'+Math.abs(imo.deficit).toFixed(0)+' tCO₂eq</b></div>';
   html+='<div class="fine">盈余单位能否变现取决于最终文本与 Fund 机制，账面价值仅作上界情景。</div></div>';
 
-  html+='<div class="routes-title"><h2>四种口径对比</h2><span>年度口径 · 人民币折算 · 点「明细」看参数</span></div>';
+  html+='<div class="routes-title"><h2>'+r.routes.length+' 种口径对比</h2><span>年度口径 · 人民币折算 · 点「明细」看参数</span></div>';
   r.routes.forEach(function(x){
     var isP=x.key===p.key;
     html+='<div class="route'+(isP?' primary':'')+(x.applicable?'':' na-card')+'">';
@@ -841,8 +878,8 @@ function detail(k,v){return '<div class="kv"><span>'+k+'</span><span>'+v+'</span
 function chartBars(r){
   var max=0;r.routes.forEach(function(x){if(x.amount>max)max=x.amount});
   if(max<=0)max=1;
-  var colors={euets:'linear-gradient(90deg,#2f80ed,#1769e0)',imo:'linear-gradient(90deg,#e08b2a,#b25e09)',custom:'linear-gradient(90deg,#22a05a,#0f7b3f)',cea:'linear-gradient(90deg,#a3a9b2,#8a9099)'};
-  var h='<div class="card chart-card"><h3><span class="ico">▤</span>四口径年度成本对比</h3>';
+  var colors={euets:'linear-gradient(90deg,#2f80ed,#1769e0)',fueleu:'linear-gradient(90deg,#9b6be0,#6f42c1)',imo:'linear-gradient(90deg,#e08b2a,#b25e09)',custom:'linear-gradient(90deg,#22a05a,#0f7b3f)',cea:'linear-gradient(90deg,#a3a9b2,#8a9099)'};
+  var h='<div class="card chart-card"><h3><span class="ico">▤</span>'+r.routes.length+' 口径年度成本对比</h3>';
   h+='<p class="csub">折合人民币 · 以最大值为 100% · 条形旁为绝对金额</p><div class="bars">';
   r.routes.forEach(function(x){
     var w=x.amount/max*100,na=!x.applicable;
@@ -992,10 +1029,11 @@ function exportCSV(){
   out.push(['单航次载货 (t)',r.cargoPerTrip]);
   out.push(['EU 航段',inp.euRoute||'-']);
   out.push(['EU 年度',inp.euYear||'-']);
+  out.push(['FuelEU 目标年',inp.fuelEuYear||'2025']);
   out.push(['EUA 价 (EUR/t)',inp.euaPrice||'-']);
   out.push(['免费配额抵扣 (tCO₂)',inp.euFreeAllowance||'0']);
   out.push([]);
-  out.push(['【四口径年度成本】']);
+  out.push(['【'+r.routes.length+' 口径年度成本】']);
   out.push(['口径','适用','年度成本 (CNY)','原币金额','原币单位','计算式']);
   r.routes.forEach(function(rt){
     out.push([rt.label,rt.applicable?'是':'否',rt.amount.toFixed(2),
@@ -1085,11 +1123,12 @@ function exportExcel(){
    ['年度能量（TJ）',(r.energyMJ/1e6).toFixed(1)],
    ['年航次 / 单航次载货（t）',r.trips+' / '+r.cargoPerTrip],
    ['EU 航段 / 年度',(inp.euRoute||'-')+' / '+(inp.euYear||'-')],
+   ['FuelEU 目标年',inp.fuelEuYear||'2025'],
    ['EUA 价（EUR/t）',inp.euaPrice||'-'],
    ['免费配额抵扣（tCO₂）',inp.euFreeAllowance||'0']
   ].forEach(function(a){s1.push(R([C(a[0],'Label'),C(a[1],'Cell')]))});
   s1.push(R([]));
-  s1.push(Sec('二、四口径年度成本（折合人民币）',5));
+  s1.push(Sec('二、'+r.routes.length+' 口径年度成本（折合人民币）',5));
   s1.push(R([C('口径','Header'),C('适用','Header'),C('年度成本（CNY）','Header'),C('原币金额','Header'),C('原币单位','Header'),C('计算式','Header')],26));
   r.routes.forEach(function(rt){
     s1.push(R([C(rt.label,'Label'),C(rt.applicable?'是':'否','Cell'),
@@ -1149,7 +1188,7 @@ function exportCharts(){
   var r=lastResult;
   if(!r){toast('请先完成一次测算');return}
   var inp=lastInput||{};
-  var W=900,LH=58,LW=150,BW=520,COLORS={euets:'#1769e0',imo:'#b25e09',custom:'#0f7b3f',cea:'#8a9099'};
+  var W=900,LH=58,LW=150,BW=520,COLORS={euets:'#1769e0',fueleu:'#6f42c1',imo:'#b25e09',custom:'#0f7b3f',cea:'#8a9099'};
   var GRAY='#8a9099',TRACK='#eef0f2',DARK='#1f2329',SUB='#646a73';
   var s=[],y=0;
   function esc2(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -1167,8 +1206,8 @@ function exportCharts(){
   text(40,62,'生成时间 '+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+' · 内部预研估算',12,SUB);
   y=92;
 
-  /* 图1：四口径条形图 */
-  title('一、四口径年度成本对比','折合人民币 · 条形按最大值归一');
+  /* 图1：多口径条形图 */
+  title('一、'+r.routes.length+' 口径年度成本对比','折合人民币 · 条形按最大值归一');
   var max=0;r.routes.forEach(function(rt){if(rt.amount>max)max=rt.amount});
   if(max<=0)max=1;
   r.routes.forEach(function(rt,i){
