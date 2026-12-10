@@ -315,6 +315,11 @@ input[type=number]:focus,select:focus{border-color:#60a5fa;background:#fff;box-s
 .hero-result .amt{font-size:46px;font-weight:800;line-height:1.15;margin:7px 0 4px;letter-spacing:-1.5px;text-shadow:0 2px 12px rgba(0,0,0,.08)}
 .hero-result .native{font-size:13px;opacity:.92}
 .hero-result .note{border-top:1px solid rgba(255,255,255,.25);margin-top:18px;padding-top:14px;font-size:12px;opacity:.9;line-height:1.65}
+.eu-total{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;padding:16px 20px;border:1px solid #c4b5fd;border-radius:15px;background:linear-gradient(135deg,#f5f3ff,#eef2ff)}
+.eu-total .et-lbl{font-size:13px;font-weight:700;color:#4c1d95}
+.eu-total .et-sub{font-size:11px;color:#6d28d9;margin-top:3px}
+.eu-total .et-amt{font-size:28px;font-weight:800;color:#5b21b6;letter-spacing:-.5px;white-space:nowrap}
+@media(max-width:620px){.eu-total{padding:14px 16px}.eu-total .et-amt{font-size:24px}}
 
 /* stats */
 .stats{gap:10px;margin-bottom:16px}
@@ -464,7 +469,7 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
 
         <div class="card">
           <h2><span class="num">2</span>欧盟航运参数（EU ETS / FuelEU）</h2>
-          <p class="desc">EU ETS：航段比例 × 分阶段比例 × EUA 价 × 汇率；FuelEU：WtW 强度差折 VLSFO 当量 × €2,400/t。</p>
+          <p class="desc">EU ETS：航段比例 × 分阶段比例 × EUA 价 × 汇率；FuelEU：WtW 强度差折 VLSFO 当量 × €2,400/t。价格与汇率均为静态参考值，非实时行情。</p>
           <div class="fields">
             <div class="field full">
               <label>航段类型</label>
@@ -481,10 +486,20 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
                 <option>2027</option><option>2028</option><option>2029</option><option>2030</option>
               </select>
             </div>
+            <div class="field full">
+              <label>LNG 发动机类型（甲烷逃逸）</label>
+              <select id="lngEngine">
+                <option value="none">未指定（仅 CO₂，保守下限）</option>
+                <option value="dieselSS">二冲程高压 Diesel（0.2%）</option>
+                <option value="ottoSS">二冲程低压 Otto（1.7%）</option>
+                <option value="ottoMS">四冲程 Otto 中速（3.1%）</option>
+              </select>
+              <p class="rec">2026 起 EU ETS 计入 CH₄/N₂O；此处按 ClassNK 默认甲烷逃逸率修正 LNG（CH₄ GWP=28）。仅影响 EU ETS，不改变 FuelEU / IMO 的固定 WtW 路径值。</p>
+            </div>
             <div class="field">
               <label>EUA 碳价（EUR/t）</label>
               <input type="number" id="euaPrice" value="84" min="0" step="any">
-              <p class="rec">推荐 84 · ICE EUA 期货 84.01（2026-12-04），拍卖均价 84.06（11/30–12/3）</p>
+              <p class="rec">静态参考 84 · ICE EUA 期货 84.01（2026-12-08，国泰君安期货）；非实时行情，请按实际成交价修改</p>
             </div>
             <div class="field">
               <label>汇率（CNY/EUR）</label>
@@ -531,10 +546,12 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
             <div class="field">
               <label>Tier1 补救价（USD/t）</label>
               <input type="number" id="tier1Price" value="100" min="0" step="any">
+              <p class="rec">预研参考价 100 · IMO 净零框架草案讨论口径，非市场报价；以最终文本为准</p>
             </div>
             <div class="field">
               <label>Tier2 补救价（USD/t）</label>
               <input type="number" id="tier2Price" value="380" min="0" step="any">
+              <p class="rec">预研参考价 380 · 深度赤字情景参考，本工具不计入金额；以最终文本为准</p>
             </div>
             <div class="field">
               <label>汇率（CNY/USD）</label>
@@ -619,7 +636,7 @@ details.rd[open] summary{background:#eff6ff;border-color:#dbeafe;margin-bottom:8
   <p class="disclaimer">
     口径：MEPC.364(79) CF · IMO GFI 基线 93.3 · EU ETS 分阶段比例 · FuelEU 基准 91.16 gCO₂eq/MJ（Reg. (EU) 2023/1805）。
     EU ETS 结果未逐船核算免费配额抵扣，为上界估算；FuelEU 按单船无结转/池化/预借的上界估算、未计连续受罚加罚与认证燃料优惠；IMO 净零框架表决推迟至 2026 年底、最早约 2028 生效；
-    中国碳市场目前不覆盖航运，CEA 仅作参照。法规状态与碳价随政策、市场变化，本工具仅供内部预研估算，非核查报告或履约申报结果。
+    中国碳市场目前不覆盖航运，CEA 仅作参照。页面默认碳价与汇率为静态参考值，非实时行情；法规状态与碳价随政策、市场变化，本工具仅供内部预研估算，非核查报告或履约申报结果。
   </p>
 </div>
 <div class="toast" id="toast"></div>
@@ -643,6 +660,16 @@ var EU_PHASE={2024:.40,2025:.70,2026:1.00,2027:1.00,2028:1.00,2029:1.00,2030:1.0
 var IMO_TARGETS={2028:.83,2030:.755,2035:.57};
 var FE_BASE=91.16,FE_PENALTY=2400,FE_VLSFO_MJ=41000; /* FuelEU: 2020 基准 91.16 gCO₂eq/MJ · €2400/t VLSFO 当量 · 41000 MJ/t */
 var FE_CUT={2025:.02,2030:.06,2035:.145,2040:.31,2045:.62,2050:.80};
+/* EU ETS 自 2026 起计入 CH4/N2O；LNG 甲烷逃逸默认值按 ClassNK 2026-02 文件。
+   逃逸率为 CH4 质量 / LNG 质量；EU ETS 的 CH4 GWP=28（IPCC AR5）。
+   本工具仅修正甲烷逃逸，N2O 增量量级很小，未单列。 */
+var LNG_SLIP_ENGINES={
+  none:{label:'未指定（仅 CO₂，保守下限）',slip:0},
+  dieselSS:{label:'二冲程高压 Diesel（0.2%）',slip:.002},
+  ottoSS:{label:'二冲程低压 Otto（1.7%）',slip:.017},
+  ottoMS:{label:'四冲程 Otto 中速（3.1%）',slip:.031}
+};
+var EU_GHG_GWP_CH4=28;
 function getFuel(k){for(var i=0;i<FUELS.length;i++)if(FUELS[i].key===k)return FUELS[i];return FUELS[0]}
 function num(v,f){var n=parseFloat(v);return isNaN(n)?f:n}
 
@@ -662,19 +689,28 @@ function calcTax(i){
   var yr=Math.round(num(i.euYear,2026)),phase=EU_PHASE[yr]!==undefined?EU_PHASE[yr]:1;
   var eua=num(i.euaPrice,84),fxE=num(i.eurCny,7.22);
   var freeT=num(i.euFreeAllowance,0);
-  var euCovered=co2*routeRatio,euCo2=euCovered*phase,euNet=Math.max(0,euCo2-freeT),euPay=euNet*eua;
+  var euEngine=LNG_SLIP_ENGINES[i.lngEngine]||LNG_SLIP_ENGINES.none;
+  var euGhgYear=yr>=2026;
+  var mfEuCf=euGhgYear&&mf.key==='lng'?mf.cf+euEngine.slip*EU_GHG_GWP_CH4:mf.cf;
+  var afEuCf=euGhgYear&&af.key==='lng'?af.cf+euEngine.slip*EU_GHG_GWP_CH4:af.cf;
+  var euGhgBase=mt*mfEuCf+at*afEuCf;
+  var euCovered=euGhgBase*routeRatio,euCo2=euCovered*phase,euNet=Math.max(0,euCo2-freeT),euPay=euNet*eua;
+  var euGasLabel=euGhgYear&&euEngine.slip>0?'CO₂e':'CO₂';
   var eu={key:'euets',label:'EU ETS 航运',amount:euPay*fxE,nativeAmount:euPay,nativeUnit:'EUR',
     applicable:routeRatio>0,rows:[
       ['航段覆盖比例',(routeRatio*100).toFixed(0)+'%'],
       [yr+' 年缴纳比例',(phase*100).toFixed(0)+'%'],
-      ['覆盖排放量',euCovered.toFixed(1)+' tCO₂'],
-      ['阶段折算后应缴基数',euCo2.toFixed(1)+' tCO₂'],
+      ['覆盖排放量（'+euGasLabel+'）',euCovered.toFixed(1)+' t'],
+      ['EU ETS 气体口径',euGhgYear?'CO₂ + CH₄（N₂O 未单列）':'CO₂'],
+      ['LNG 发动机类型',euEngine.label],
+      ['甲烷逃逸率',euEngine.slip>0?(euEngine.slip*100).toFixed(1)+'%（ClassNK 默认）':'未修正（仅 CO₂）'],
+      ['阶段折算后应缴基数',euCo2.toFixed(1)+' t'+euGasLabel],
       ['免费配额抵扣',freeT>0?freeT.toFixed(1)+' tCO₂':'无（航运配额全拍卖）'],
-      ['应缴排放量',euNet.toFixed(1)+' tCO₂'],
+      ['应缴排放量',euNet.toFixed(1)+' t'+euGasLabel],
       ['EUA 碳价',eua.toFixed(2)+' EUR/t'],
       ['汇率',fxE.toFixed(2)+' CNY/EUR']],
-    formula:'(TtW CO₂ × 航段比例 × 缴纳比例 − 免费配额抵扣) × EUA 价 × 汇率',
-    note:'航运配额 100% 拍卖、无普遍免费配额，抵扣默认 0 即准确口径；2026 起 CH₄/N₂O 计入（对 LNG 燃料船影响显著），本工具暂只按 CO₂ 试算。'+(routeRatio===0?' 当前航段不在 EU ETS 覆盖范围，应缴为 0。':'')};
+    formula:'('+euGasLabel+' 排放 × 航段比例 × 缴纳比例 − 免费配额抵扣) × EUA 价 × 汇率',
+    note:'航运配额 100% 拍卖、无普遍免费配额，抵扣默认 0 即准确口径。'+(euGhgYear?(euEngine.slip>0?'2026 起按 LNG 甲烷逃逸率 '+(euEngine.slip*100).toFixed(1)+'% 修正为 CO₂e（CH₄ GWP=28，ClassNK 默认值）；N₂O 增量未单列。':'2026 起 EU ETS 已纳入 CH₄/N₂O，当前未指定 LNG 发动机类型，按 CO₂-only 保守下限试算。'):'缴纳年度早于 2026，按 CO₂ 口径。')+(routeRatio===0?' 当前航段不在 EU ETS 覆盖范围，应缴为 0。':'')};
 
   var tkey=i.imoTargetKey||'2028';
   var tFactor=IMO_TARGETS[tkey]!==undefined?IMO_TARGETS[tkey]:null;
@@ -736,12 +772,17 @@ function calcTax(i){
 
   var routes=[eu,fuelEu,imo,custom,cea],primary=routes[0];
   for(var p=0;p<routes.length;p++){if(routes[p].applicable){primary=routes[p];break}}
+  var euTotalApplicable=eu.applicable||fuelEu.applicable;
+  var euTotalAmount=(eu.applicable?eu.amount:0)+(fuelEu.applicable?fuelEu.amount:0);
 
   return {error:null,mainFuelLabel:mf.label,auxFuelLabel:af.label,mainFuelT:mt,auxFuelT:at,
     co2Ttw:co2,co2eqWtw:wtw,energyMJ:energy,gfi:gfi,trips:trips,cargoPerTrip:cargo,annualCargo:annualCargo,
-    euCoveredCo2:euCovered,euPhase:phase,euRouteRatio:routeRatio,gfiTarget:target,imoBase:IMO_BASE,
+    euCoveredCo2:euCovered,euCoveredCo2Only:co2*routeRatio,euGhgBase:euGhgBase,
+    euMethaneSlip:euGhgYear?euEngine.slip:0,euEngineLabel:euEngine.label,
+    euPhase:phase,euRouteRatio:routeRatio,gfiTarget:target,imoBase:IMO_BASE,
+    euTotalApplicable:euTotalApplicable,euTotalAmount:euTotalAmount,
     routes:routes,primary:primary,
-    disclaimer:'本工具为内部预研估算，非核查报告或履约申报结果；法规状态与价格随政策、市场变化，使用前请核对最新官方文本与成交价。'};
+    disclaimer:'本工具为内部预研估算，非核查报告或履约申报结果；页面默认碳价与汇率为静态参考值，非实时行情；法规状态与价格随政策、市场变化，使用前请核对最新官方文本与成交价。'};
 }
 function money(v){if(!isFinite(v))return '—';var a=Math.abs(v);
   if(a>=1e8)return (v/1e8).toFixed(2)+' 亿';if(a>=1e4)return (v/1e4).toFixed(2)+' 万';return v.toFixed(0)}
@@ -768,7 +809,7 @@ function shipName(inp){var s=String((inp&&inp.shipType)||'').trim();if(s==='__cu
 function getInput(){
   return {shipType:val('shipType'),shipTypeCustom:val('shipTypeCustom'),
     mainFuelT:val('mainFuelT'),mainFuelKey:val('mainFuelKey'),auxFuelT:val('auxFuelT'),auxFuelKey:val('auxFuelKey'),
-    euRoute:val('euRoute'),euYear:val('euYear'),euaPrice:val('euaPrice'),eurCny:val('eurCny'),euFreeAllowance:val('euFreeAllowance'),fuelEuYear:val('fuelEuYear'),
+    euRoute:val('euRoute'),euYear:val('euYear'),lngEngine:val('lngEngine'),euaPrice:val('euaPrice'),eurCny:val('eurCny'),euFreeAllowance:val('euFreeAllowance'),fuelEuYear:val('fuelEuYear'),
     imoTargetKey:val('imoTargetKey'),imoCustomGfi:val('imoCustomGfi'),tier1Price:val('tier1Price'),
     tier2Price:val('tier2Price'),usdCny:val('usdCny'),customPrice:val('customPrice'),
     customCurrency:segVal('customCurrency'),customScope:segVal('customScope'),ceaPrice:val('ceaPrice'),
@@ -789,6 +830,10 @@ function calculate(){
   html+='<div class="amt">¥ '+money(p.amount)+'</div>';
   html+='<div class="native">原币口径：'+(p.nativeUnit==='CNY'?'¥ '+p.nativeAmount.toFixed(0):p.nativeAmount.toFixed(2)+' '+p.nativeUnit)+'</div>';
   html+='<div class="note">'+esc(p.note)+'</div></div>';
+
+  if(r.euTotalApplicable){
+    html+='<div class="eu-total"><div><div class="et-lbl">欧盟侧年度合计（EU ETS + FuelEU）</div><div class="et-sub">两项独立叠加 · 当前航段与价格假设下</div></div><div class="et-amt">¥ '+money(r.euTotalAmount)+'</div></div>';
+  }
 
   html+='<div class="stats">';
   html+=stat('TtW CO₂',r.co2Ttw.toFixed(0),'t/年');
@@ -895,7 +940,7 @@ function saveRecord(input,r){
   var rec={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),createdAt:Date.now(),
     input:input,summary:{shipType:shipName(input),mainFuel:r.mainFuelLabel+' '+r.mainFuelT.toFixed(0)+' t',
       co2Ttw:r.co2Ttw.toFixed(0),gfi:r.gfi.toFixed(1),primaryLabel:r.primary.label,
-      primaryAmount:money(r.primary.amount)},routes:r.routes};
+      primaryAmount:money(r.primary.amount),euTotalAmount:money(r.euTotalAmount),lngEngine:r.euEngineLabel},routes:r.routes};
   var a=readAll();a.unshift(rec);if(a.length>100)a=a.slice(0,100);writeAll(a);updateCount();
 }
 function updateCount(){document.getElementById('histCount').textContent=readAll().length}
@@ -957,9 +1002,12 @@ function exportCSV(){
   out.push(['单航次载货 (t)',r.cargoPerTrip]);
   out.push(['EU 航段',inp.euRoute||'-']);
   out.push(['EU 年度',inp.euYear||'-']);
+  out.push(['LNG 发动机类型',r.euEngineLabel||'未指定']);
+  out.push(['甲烷逃逸率（EU ETS 2026 起）',r.euMethaneSlip>0?(r.euMethaneSlip*100).toFixed(1)+'%':'未修正']);
   out.push(['FuelEU 目标年',inp.fuelEuYear||'2025']);
   out.push(['EUA 价 (EUR/t)',inp.euaPrice||'-']);
   out.push(['免费配额抵扣 (tCO₂)',inp.euFreeAllowance||'0']);
+  out.push(['价格口径','静态参考值，非实时行情：EUA 84.01（2026-12-08）、CEA 89.22（2026-12-03）、EUR/CNY 7.22 与 USD/CNY 6.67（2026-12-05）']);
   out.push([]);
   out.push(['【'+r.routes.length+' 口径年度成本】']);
   out.push(['口径','适用','年度成本 (CNY)','原币金额','原币单位','计算式']);
@@ -968,6 +1016,7 @@ function exportCSV(){
       rt.nativeAmount.toFixed(2),rt.nativeUnit,rt.formula||'']);
   });
   out.push(['主口径',r.primary.label,'年度成本 (CNY)',r.primary.amount.toFixed(2)]);
+  if(r.euTotalApplicable)out.push(['欧盟侧合计（EU ETS + FuelEU）','是',r.euTotalAmount.toFixed(2),'','','EU ETS + FuelEU']);
   out.push([]);
   out.push(['【口径参数明细】']);
   r.routes.forEach(function(rt){
@@ -976,7 +1025,7 @@ function exportCSV(){
     if(rt.note)out.push(['说明',rt.note]);
     out.push([]);
   });
-  out.push(['免责声明','本工具为内部预研估算，非核查报告或履约申报结果；法规状态与碳价随政策、市场变化，使用前请核对最新官方文本与成交价。']);
+  out.push(['免责声明','本工具为内部预研估算，非核查报告或履约申报结果；页面默认碳价与汇率为静态参考值，非实时行情；法规状态与碳价随政策、市场变化，使用前请核对最新官方文本与成交价。']);
   var csv='\uFEFF'+csvJoin(out);
   var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
   var url=URL.createObjectURL(blob),a2=document.createElement('a');
@@ -1041,9 +1090,12 @@ function exportExcel(){
    ['年度能量（TJ）',(r.energyMJ/1e6).toFixed(1)],
    ['年航次 / 单航次载货（t）',r.trips+' / '+r.cargoPerTrip],
    ['EU 航段 / 年度',(inp.euRoute||'-')+' / '+(inp.euYear||'-')],
+   ['LNG 发动机类型',r.euEngineLabel||'未指定'],
+   ['甲烷逃逸率（EU ETS 2026 起）',r.euMethaneSlip>0?(r.euMethaneSlip*100).toFixed(1)+'%':'未修正'],
    ['FuelEU 目标年',inp.fuelEuYear||'2025'],
    ['EUA 价（EUR/t）',inp.euaPrice||'-'],
-   ['免费配额抵扣（tCO₂）',inp.euFreeAllowance||'0']
+   ['免费配额抵扣（tCO₂）',inp.euFreeAllowance||'0'],
+   ['价格口径','静态参考值，非实时行情：EUA 84.01（2026-12-08）、CEA 89.22（2026-12-03）、EUR/CNY 7.22 与 USD/CNY 6.67（2026-12-05）']
   ].forEach(function(a){s1.push(R([C(a[0],'Label'),C(a[1],'Cell')]))});
   s1.push(R([]));
   s1.push(Sec('二、'+r.routes.length+' 口径年度成本（折合人民币）',5));
@@ -1054,6 +1106,7 @@ function exportExcel(){
       C(rt.formula||'','Cell')],26));
   });
   s1.push(R([C('主口径','Label'),C(r.primary.label,'Cell'),C(r.primary.amount,'Money','Number')]));
+  if(r.euTotalApplicable)s1.push(R([C('欧盟侧合计（EU ETS + FuelEU）','Label'),C('是','Cell'),C(r.euTotalAmount,'Money','Number'),C('','Cell'),C('','Cell'),C('EU ETS + FuelEU','Cell')],26));
   s1.push(R([]));
   s1.push(R([C('说明：金额为年度口径试算值；「适用」= 当前航段是否在该口径覆盖范围内；各口径参数见「口径参数明细」工作表。','Note','String',5)],30));
   /* 表2：口径参数明细 */
@@ -1116,7 +1169,10 @@ function exportCharts(){
     text(40+LW+BW+16,yy+22,na?'不适用':'¥'+money(rt.amount),13,na?GRAY:DARK,'700');
   });
   y+=r.routes.length*LH+8;
-  text(40,y+14,'「不适用」= 当前航段不在该口径覆盖范围；CEA 仅作价格量级参照。',11,GRAY);gap(38);
+  text(40,y+14,'「不适用」= 当前航段不在该口径覆盖范围；CEA 仅作价格量级参照。',11,GRAY);gap(30);
+  if(r.euTotalApplicable){
+    text(40,y+14,'欧盟侧合计（EU ETS + FuelEU）：¥'+money(r.euTotalAmount),13,'#6f42c1','700');gap(34);
+  }
 
   /* 图2：GFI 对标 */
   title('二、WtW 碳强度对标（GFI）','单位 gCO₂eq/MJ · 强度越低越好');
